@@ -7,7 +7,7 @@ FROM dunglas/frankenphp:1.13-php8.3-bookworm
 # at runtime through docker-compose / GitHub Secrets, never baked in here.
 ENV APP_ENV=production \
     APP_DEBUG=false \
-    LOG_CHANNEL=stderr \
+    LOG_CHANNEL=stdout \
     COMPOSER_ALLOW_SUPERUSER=1 \
     COMPOSER_NO_INTERACTION=1
 

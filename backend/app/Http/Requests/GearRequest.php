@@ -4,7 +4,9 @@ namespace App\Http\Requests;
 
 use App\Enums\GearCategory;
 use App\Enums\GearCondition;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
@@ -32,6 +34,22 @@ class GearRequest extends FormRequest
             'condition' => ['required', Rule::enum(GearCondition::class)],
             'description' => ['nullable', 'string', 'max:1000'],
         ];
+    }
+
+    /**
+     * Log which fields were rejected (names only, never the submitted values).
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        Log::warning('Validasi data alat gagal', [
+            'event' => 'gear.validation_failed',
+            'user_id' => $this->user()?->id,
+            'gear_id' => $this->route('gear')?->id,
+            'failed_fields' => array_keys($validator->errors()->messages()),
+            'reason' => 'Input tidak memenuhi aturan validasi.',
+        ]);
+
+        parent::failedValidation($validator);
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -25,12 +26,23 @@ class AuthController extends Controller
         $user = User::where('email', $credentials['email'])->first();
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            // Email dan password sengaja tidak dicatat: keduanya data pribadi/rahasia.
+            Log::warning('Login gagal', [
+                'event' => 'auth.login_failed',
+                'reason' => $user ? 'Password tidak cocok.' : 'Email tidak terdaftar.',
+            ]);
+
             throw ValidationException::withMessages([
                 'email' => ['Email atau password salah.'],
             ]);
         }
 
         $token = $user->createToken($credentials['device_name'] ?? 'web')->plainTextToken;
+
+        Log::info('Login berhasil', [
+            'event' => 'auth.login',
+            'user_id' => $user->id,
+        ]);
 
         return response()->json([
             'message' => 'Login berhasil.',
