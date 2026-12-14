@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddRequestContext;
 use App\Http\Middleware\ForceJsonResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The API sits behind the Nginx proxy of the frontend container.
         $middleware->trustProxies(at: '*');
+
+        // Every log line of a request shares the same request_id, method, and path.
+        $middleware->append(AddRequestContext::class);
 
         // Every /api request is treated as JSON, even without an Accept header.
         $middleware->api(prepend: [
