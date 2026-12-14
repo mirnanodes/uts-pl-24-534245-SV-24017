@@ -6,6 +6,14 @@
 
 name: summitgear
 
+# Log tiap container dibatasi: maksimal 3 file x 10 MB, file paling lama dibuang.
+# Tanpa ini, log json-file Docker tumbuh terus sampai disk penuh.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   # ---------------------------------------------------------------------------
   # MySQL database (data persisted in the named volume "db_data")
@@ -13,6 +21,7 @@ services:
   db:
     image: mysql:8.4
     restart: unless-stopped
+    logging: *default-logging
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env}
       MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
@@ -39,6 +48,7 @@ services:
       context: ./backend
     image: ${BACKEND_IMAGE:-summitgear-backend}:${IMAGE_TAG:-local}
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       db:
         condition: service_healthy
@@ -49,7 +59,9 @@ services:
       APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
       APP_URL: ${APP_URL:-http://localhost:8080}
       APP_LOCALE: id
-      LOG_CHANNEL: stderr
+      # Log Laravel keluar ke stdout dalam format JSON (bukan ke storage/logs),
+      # dibaca lewat: docker compose logs backend
+      LOG_CHANNEL: stdout
       LOG_LEVEL: info
       # Connect to MySQL through the Compose *service name*, not an IP.
       DB_CONNECTION: mysql
@@ -66,11 +78,13 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
+    # /api/health membalas 503 kalau database atau cache bermasalah,
+    # file_get_contents() lalu mengembalikan false, dan healthcheck gagal.
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/api/health') === false ? 1 : 0);"]
       interval: 10s
       timeout: 5s
-      retries: 12
+      retries: 3
       start_period: 40s
     networks:
       - summitgear
@@ -85,6 +99,7 @@ services:
         VITE_API_URL: /api
     image: ${FRONTEND_IMAGE:-summitgear-frontend}:${IMAGE_TAG:-local}
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       backend:
         condition: service_healthy
@@ -92,6 +107,12 @@ services:
       API_UPSTREAM: http://backend:8000
     ports:
       - "${FRONTEND_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - summitgear
 

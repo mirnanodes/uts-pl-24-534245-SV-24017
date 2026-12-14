@@ -19,5 +19,10 @@
 		format console
 	}
 
+	# The healthcheck hits /api/health every 10 seconds; keep those requests
+	# out of the access log so real traffic and Laravel's own logs stay readable.
+	@healthcheck path /api/health /health
+	log_skip @healthcheck
+
 	php_server
 }
