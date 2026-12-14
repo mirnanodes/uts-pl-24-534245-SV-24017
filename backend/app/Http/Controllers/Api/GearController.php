@@ -11,6 +11,7 @@ use App\Models\Gear;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class GearController extends Controller
@@ -41,6 +42,13 @@ class GearController extends Controller
     {
         $gear = Gear::create($request->validated());
 
+        Log::info('Data alat baru disimpan', [
+            'event' => 'gear.created',
+            'user_id' => $request->user()?->id,
+            'gear_id' => $gear->id,
+            'category' => $gear->category->value,
+        ]);
+
         return GearResource::make($gear)
             ->additional(['message' => 'Alat berhasil ditambahkan.'])
             ->response()
@@ -62,6 +70,13 @@ class GearController extends Controller
     {
         $gear->update($request->validated());
 
+        Log::info('Data alat diperbarui', [
+            'event' => 'gear.updated',
+            'user_id' => $request->user()?->id,
+            'gear_id' => $gear->id,
+            'changed_fields' => array_keys($gear->getChanges()),
+        ]);
+
         return GearResource::make($gear)
             ->additional(['message' => 'Alat berhasil diperbarui.']);
     }
@@ -69,9 +84,15 @@ class GearController extends Controller
     /**
      * DELETE /api/gears/{gear}
      */
-    public function destroy(Gear $gear): JsonResponse
+    public function destroy(Request $request, Gear $gear): JsonResponse
     {
         $gear->delete();
+
+        Log::info('Data alat dihapus', [
+            'event' => 'gear.deleted',
+            'user_id' => $request->user()?->id,
+            'gear_id' => $gear->id,
+        ]);
 
         return response()->json([
             'message' => 'Alat berhasil dihapus.',
