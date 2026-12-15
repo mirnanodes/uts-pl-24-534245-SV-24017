@@ -19,7 +19,7 @@ services:
   # MySQL database (data persisted in the named volume "db_data")
   # ---------------------------------------------------------------------------
   db:
-    image: mysql:8.4
+    image: mysql:8.4.13
     restart: unless-stopped
     logging: *default-logging
     environment:
@@ -76,8 +76,10 @@ services:
       SANCTUM_EXPIRATION: ${SANCTUM_EXPIRATION:-1440}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@summitgear.test}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
-    ports:
-      - "${BACKEND_PORT:-8000}:8000"
+    # No "ports": the browser reaches the API through the frontend proxy
+    # (http://localhost:8080/api) and Prometheus through the Compose network.
+    security_opt:
+      - no-new-privileges:true
     # /api/health membalas 503 kalau database atau cache bermasalah,
     # file_get_contents() lalu mengembalikan false, dan healthcheck gagal.
     healthcheck:
@@ -105,10 +107,15 @@ services:
         condition: service_healthy
     environment:
       API_UPSTREAM: http://backend:8000
+    # The only port meant for users: the Vue app and its /api proxy.
     ports:
-      - "${FRONTEND_PORT:-8080}:80"
+      - "${FRONTEND_PORT:-8080}:8080"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ > /dev/null || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 3
