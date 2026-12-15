@@ -7,6 +7,13 @@ dist
 .env.*
 !.env.example
 
+# Tests and coverage reports are not needed to serve the app
+tests
+**/*.test.js
+**/*.spec.js
+coverage
+vitest.config.*
+
 # VCS, editor, logs
 .git
 .gitignore

@@ -1,7 +1,7 @@
 # =============================================================================
 # Stage 1: build the Vue app with Node.js
 # =============================================================================
-FROM node:22-alpine AS build
+FROM node:22.24.0-alpine3.24 AS build
 
 WORKDIR /app
 
@@ -20,15 +20,19 @@ RUN npm run build
 # =============================================================================
 # Stage 2: serve the static build with Nginx (no Node.js, no node_modules)
 # =============================================================================
-FROM nginx:1.30-alpine AS runtime
+# nginx-unprivileged: same Nginx, but the worker runs as user "nginx" (uid 101)
+# and listens on 8080, so no root is needed at runtime.
+FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24 AS runtime
 
 # Where Nginx forwards /api requests (Compose service name of the backend).
 ENV API_UPSTREAM=http://backend:8000
 
-# The official image renders templates with envsubst into conf.d/ at startup.
-RUN rm -f /etc/nginx/conf.d/default.conf
+# At startup the image renders templates with envsubst into conf.d/, so this
+# template replaces the stock default.conf (no root step needed).
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 COPY --from=build /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+USER nginx
+
+EXPOSE 8080
