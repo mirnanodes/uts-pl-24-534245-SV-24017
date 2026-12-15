@@ -24,5 +24,26 @@
 	@healthcheck path /api/health /health
 	log_skip @healthcheck
 
-	php_server
+	# Port 8000 is published to the laptop, so /metrics is refused here.
+	handle /metrics {
+		respond 404
+	}
+
+	handle {
+		php_server
+	}
+}
+
+# Internal port for Prometheus only. Compose does not publish it, so /metrics
+# is reachable just from containers on the summitgear network.
+:9000 {
+	root * /app/public
+
+	handle /metrics {
+		php_server
+	}
+
+	handle {
+		respond 404
+	}
 }

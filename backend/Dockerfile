@@ -12,7 +12,9 @@ ENV APP_ENV=production \
     COMPOSER_NO_INTERACTION=1
 
 # PHP extensions required by Laravel + MySQL.
+# apcu keeps the Prometheus counters between requests (shared memory).
 RUN install-php-extensions \
+    apcu \
     pdo_mysql \
     bcmath \
     intl \
@@ -49,7 +51,8 @@ RUN composer dump-autoload --optimize --no-dev \
 
 USER appuser
 
-EXPOSE 8000
+# 8000: API (published by Compose). 9000: /metrics for Prometheus (internal only).
+EXPOSE 8000 9000
 
 ENTRYPOINT ["/app/docker/entrypoint.sh"]
 CMD ["frankenphp", "run", "--config", "/app/docker/Caddyfile"]
