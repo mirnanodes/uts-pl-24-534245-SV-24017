@@ -163,10 +163,12 @@ jobs:
           DB_PASSWORD=${DB_PASSWORD}
           ADMIN_EMAIL=admin@summitgear.test
           ADMIN_PASSWORD=${ADMIN_PASSWORD}
+          GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)
           EOF
 
       - name: Deploy the pushed images (docker compose up)
-        run: docker compose up -d --no-build --wait --wait-timeout 240
+        # Only the application services; the monitoring stack is not needed for the smoke test.
+        run: docker compose up -d --no-build --wait --wait-timeout 240 db backend frontend
 
       - name: Smoke test (health + login through the Nginx proxy)
         env:

@@ -1,0 +1,24 @@
+groups:
+  - name: aplikasi
+    rules:
+      - alert: ApiSummitGearMati
+        expr: up{job="aplikasi"} == 0
+        for: 1m
+        labels:
+          severity: kritis
+        annotations:
+          summary: "API SummitGear tidak bisa dihubungi Prometheus selama 1 menit"
+          description: "Target {{ $labels.instance }} berstatus DOWN. Halaman Vue tidak bisa memuat atau menyimpan data alat."
+          action: "Jalankan 'docker compose ps' untuk melihat status backend, lalu 'docker compose logs --tail=50 backend' untuk mencari penyebabnya. Kalau container berhenti, nyalakan dengan 'docker compose start backend'."
+
+      - alert: ErrorApiTinggi
+        expr: |
+          sum(rate(app_http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(app_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: peringatan
+        annotations:
+          summary: "Lebih dari 5% request API gagal dengan status 5xx"
+          description: "Rasio error API SummitGear sekarang {{ $value | humanizePercentage }}."
+          action: "Buka 'docker compose logs backend', cari log level ERROR, lalu cek /api/health untuk melihat apakah database atau cache yang bermasalah."

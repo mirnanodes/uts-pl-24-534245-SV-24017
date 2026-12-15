@@ -1,0 +1,30 @@
+# Prometheus mendatangi tiap target di bawah ini setiap 15 detik.
+# Nama host memakai nama layanan Compose, bukan IP atau localhost.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # CPU, memori, dan jaringan tiap container
+  - job_name: container
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  # CPU, memori, dan disk mesin (VM Docker Desktop)
+  - job_name: server
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # Metrik dari Laravel sendiri: jumlah request, status, dan lama menjawab.
+  # Port 9000 hanya terbuka di jaringan Compose, tidak dipetakan ke laptop.
+  - job_name: aplikasi
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['backend:9000']
