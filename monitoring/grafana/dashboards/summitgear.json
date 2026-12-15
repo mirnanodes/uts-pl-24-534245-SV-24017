@@ -334,8 +334,8 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (container_label_com_docker_compose_service) (rate(container_cpu_usage_seconds_total{container_label_com_docker_compose_project=\"summitgear\"}[5m]))",
-          "legendFormat": "{{container_label_com_docker_compose_service}}",
+          "expr": "sum by (layanan) (label_replace(rate(container_cpu_usage_seconds_total{id=~\"/docker/.+\", image!=\"\"}[5m]), \"layanan\", \"$1\", \"image\", \".*/([^/:]+):.*\"))",
+          "legendFormat": "{{layanan}}",
           "range": true,
           "instant": false
         }
@@ -410,8 +410,8 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (container_label_com_docker_compose_service) (container_memory_usage_bytes{container_label_com_docker_compose_project=\"summitgear\"})",
-          "legendFormat": "{{container_label_com_docker_compose_service}}",
+          "expr": "sum by (layanan) (label_replace(container_memory_usage_bytes{id=~\"/docker/.+\", image!=\"\"}, \"layanan\", \"$1\", \"image\", \".*/([^/:]+):.*\"))",
+          "legendFormat": "{{layanan}}",
           "range": true,
           "instant": false
         }

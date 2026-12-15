@@ -159,16 +159,21 @@ services:
       - summitgear
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
     restart: unless-stopped
     logging: *default-logging
     privileged: true
     command:
       - --docker_only=true
       - --housekeeping_interval=15s
+      # Docker Desktop with the containerd image store: read containers from
+      # containerd (namespace "moby") so the Compose labels are still available.
+      - --containerd=/run/containerd/containerd.sock
+      - --containerd-namespace=moby
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
     networks:
