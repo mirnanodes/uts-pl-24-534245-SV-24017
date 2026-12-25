@@ -16,7 +16,8 @@ return [
     'admin' => [
         'name' => env('ADMIN_NAME', 'Admin SummitGear'),
         'email' => env('ADMIN_EMAIL', 'admin@summitgear.test'),
-        'password' => env('ADMIN_PASSWORD', 'password'),
+        // No fallback: a guessable default like 'password' would end up in production.
+        'password' => env('ADMIN_PASSWORD'),
     ],
 
 ];

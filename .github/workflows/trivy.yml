@@ -1,0 +1,40 @@
+# Pemindaian kerentanan image Docker dengan Trivy.
+# Jalan tiap push, dan tiap Senin 02.00 UTC: lubang baru ditemukan tiap minggu
+# walaupun kode kita tidak berubah sama sekali.
+name: Pemindaian keamanan
+
+on:
+  push:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pindai:
+    name: trivy (${{ matrix.layanan }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        layanan: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bangun image
+        run: docker build -t summitgear-${{ matrix.layanan }}:cek ./${{ matrix.layanan }}
+
+      - name: Pindai dengan Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: summitgear-${{ matrix.layanan }}:cek
+          version: v0.77.0
+          # Hanya dua tingkat teratas; ratusan temuan LOW tidak akan dibaca siapa pun.
+          severity: CRITICAL,HIGH
+          # Lubang yang belum punya tambalan tidak bisa diperbaiki hari ini.
+          ignore-unfixed: true
+          format: table
+          # Gagalkan workflow kalau masih ada temuan yang bisa diperbaiki.
+          exit-code: '1'

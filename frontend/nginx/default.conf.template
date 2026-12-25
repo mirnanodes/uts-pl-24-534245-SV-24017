@@ -3,7 +3,7 @@
 # (default: http://backend:8000, the backend *service name* in Compose).
 
 server {
-    listen 80;
+    listen 8080;
     server_name _;
 
     root /usr/share/nginx/html;

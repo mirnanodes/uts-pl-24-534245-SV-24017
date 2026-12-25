@@ -58,7 +58,6 @@ docker compose ps
 | Layanan | URL |
 |---|---|
 | Aplikasi Vue | http://localhost:8080 |
-| API (langsung ke FrankenPHP) | http://localhost:8000/api |
 | API (lewat proxy Nginx) | http://localhost:8080/api |
 
 Login memakai `ADMIN_EMAIL` / `ADMIN_PASSWORD` dari `.env`.
@@ -71,7 +70,7 @@ Data MySQL disimpan di named volume `db_data`, jadi tetap ada setelah `docker co
 Browser (Vue + Axios)
    │  GET /api/gears   Authorization: Bearer <token>
    ▼
-frontend (Nginx :80)  ── proxy_pass ──►  backend (FrankenPHP :8000, Laravel)
+frontend (Nginx :8080)  ── proxy_pass ──►  backend (FrankenPHP :8000, Laravel)
                                              │  Eloquent (DB_HOST=db)
                                              ▼
                                          db (MySQL :3306, volume db_data)

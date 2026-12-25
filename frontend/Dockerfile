@@ -1,7 +1,7 @@
 # =============================================================================
 # Stage 1: build the Vue app with Node.js
 # =============================================================================
-FROM node:22-alpine AS build
+FROM node:22.24.0-alpine3.24 AS build
 
 WORKDIR /app
 
@@ -20,15 +20,25 @@ RUN npm run build
 # =============================================================================
 # Stage 2: serve the static build with Nginx (no Node.js, no node_modules)
 # =============================================================================
-FROM nginx:1.30-alpine AS runtime
+# Official Nginx, exact version with the latest security fixes. The slim variant
+# leaves out curl, libxml2 and other packages this app never uses.
+FROM nginx:1.30.7-alpine3.24-slim AS runtime
+
+# Prepare Nginx to run without root: update OS packages, keep the pid file in /tmp,
+# and give user "nginx" the only two folders it writes to. It listens on 8080.
+RUN apk upgrade --no-cache \
+    && sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
+    && chown -R nginx:nginx /var/cache/nginx /etc/nginx/conf.d
 
 # Where Nginx forwards /api requests (Compose service name of the backend).
 ENV API_UPSTREAM=http://backend:8000
 
-# The official image renders templates with envsubst into conf.d/ at startup.
-RUN rm -f /etc/nginx/conf.d/default.conf
+# At startup the image renders templates with envsubst into conf.d/, so this
+# template replaces the stock default.conf (no root step needed).
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 COPY --from=build /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+USER nginx
+
+EXPOSE 8080
