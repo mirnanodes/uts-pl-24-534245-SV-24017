@@ -14,6 +14,12 @@ class AdminUserSeeder extends Seeder
     {
         $admin = config('summitgear.admin');
 
+        if (blank($admin['password'])) {
+            $this->command?->warn('ADMIN_PASSWORD is empty, admin account not created.');
+
+            return;
+        }
+
         User::firstOrCreate(
             ['email' => $admin['email']],
             [
