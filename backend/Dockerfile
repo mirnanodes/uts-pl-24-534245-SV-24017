@@ -1,9 +1,9 @@
 # =============================================================================
 # SummitGear API: Laravel 12 served by FrankenPHP (PHP 8.3)
 # =============================================================================
-# Exact version (FrankenPHP 1.13.6, PHP 8.3.37) on the small Alpine variant:
+# Exact version (FrankenPHP 1.14.3, PHP 8.3.38) on the small Alpine variant:
 # fewer OS packages means fewer things that can carry a vulnerability.
-FROM dunglas/frankenphp:1.13.6-php8.3.37-alpine
+FROM dunglas/frankenphp:1.14.3-php8.3.38-alpine
 
 # Non-secret defaults only. Secrets (APP_KEY, DB_PASSWORD, ...) are injected
 # at runtime through docker-compose / GitHub Secrets, never baked in here.
@@ -56,6 +56,9 @@ RUN composer dump-autoload --optimize --no-dev \
     && chown -R appuser:appuser storage bootstrap/cache /data/caddy /config/caddy \
     && chmod +x docker/entrypoint.sh \
     && rm /usr/bin/composer
+
+# Install security fixes released after the base image was built.
+RUN apk upgrade --no-cache
 
 USER appuser
 
