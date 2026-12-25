@@ -177,6 +177,9 @@ services:
       # containerd (namespace "moby") so the Compose labels are still available.
       - --containerd=/run/containerd/containerd.sock
       - --containerd-namespace=moby
+      # Point the Docker client at a socket that does not exist. Otherwise cAdvisor
+      # may pick Docker first, fail to read the containers, and report no data.
+      - --docker=unix:///nonexistent/docker.sock
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
