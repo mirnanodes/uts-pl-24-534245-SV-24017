@@ -8,6 +8,7 @@ use Database\Factories\GearFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A piece of hiking equipment available for rent.
@@ -28,6 +29,8 @@ class Gear extends Model
         'stock',
         'condition',
         'description',
+        'cleaning_level',
+        'cleaning_done_at',
     ];
 
     /**
@@ -40,7 +43,16 @@ class Gear extends Model
             'condition' => GearCondition::class,
             'daily_price' => 'integer',
             'stock' => 'integer',
+            'cleaning_done_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return HasMany<Reservation, $this>
+     */
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
     }
 
     /**
