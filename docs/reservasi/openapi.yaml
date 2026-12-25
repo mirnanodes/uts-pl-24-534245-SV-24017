@@ -1,0 +1,157 @@
+openapi: 3.0.3
+info:
+  title: SummitGear API - Reservasi Alat
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api
+security:
+  - token: []
+paths:
+  /reservations:
+    get:
+      summary: Daftar pesanan, terbaru di atas
+      responses:
+        "200":
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Reservation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    post:
+      summary: Buat pesanan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [gear_id, renter_name, quantity, pickup_at, return_at]
+              properties:
+                gear_id: { type: integer, example: 1 }
+                renter_name: { type: string, maxLength: 100, example: Budi }
+                quantity: { type: integer, minimum: 1, example: 2 }
+                pickup_at: { type: string, format: date-time, example: "2027-01-10T08:00:00+07:00" }
+                return_at: { type: string, format: date-time, example: "2027-01-12T17:00:00+07:00" }
+      responses:
+        "201":
+          description: Pesanan tersimpan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string, example: Reservasi berhasil disimpan. }
+                  data: { $ref: "#/components/schemas/Reservation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "422":
+          description: Isian salah, stok tidak cukup, alat masih dibersihkan, atau alat perlu perbaikan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValidationError" }
+              example:
+                message: "Stok tidak cukup, sisa 1 di waktu itu."
+                errors: { quantity: ["Stok tidak cukup, sisa 1 di waktu itu."] }
+  /reservations/{id}/cancel:
+    patch:
+      summary: Batalkan pesanan (paling lambat 12 jam sebelum waktu ambil)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Pesanan dibatalkan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string, example: Reservasi dibatalkan. }
+                  data: { $ref: "#/components/schemas/Reservation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Kurang dari 12 jam sebelum waktu ambil, atau sudah dibatalkan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /gears/{id}/cleaning:
+    put:
+      summary: Catat pembersihan alat
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cleaning_level, cleaning_done_at]
+              properties:
+                cleaning_level: { type: string, enum: [light, medium, heavy] }
+                cleaning_done_at: { type: string, format: date-time, example: "2027-01-12T10:00:00+07:00" }
+      responses:
+        "200":
+          description: Tersimpan. Isi data sama dengan GET /gears/{id}.
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422":
+          description: Isian salah
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValidationError" }
+  /gears/{id}:
+    delete:
+      summary: Hapus alat (sudah ada, ditambah penolakan 409)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Alat dihapus }
+        "409":
+          description: Alat masih punya data pesanan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer }
+  responses:
+    Unauthenticated:
+      description: Belum login
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Data tidak ditemukan
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Reservation:
+      type: object
+      properties:
+        id: { type: integer }
+        gear_id: { type: integer }
+        gear_name: { type: string }
+        renter_name: { type: string }
+        quantity: { type: integer }
+        pickup_at: { type: string, format: date-time }
+        return_at: { type: string, format: date-time }
+        cancelled_at: { type: string, format: date-time, nullable: true }
+        can_cancel: { type: boolean }
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+    ValidationError:
+      type: object
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
