@@ -20,9 +20,15 @@ RUN npm run build
 # =============================================================================
 # Stage 2: serve the static build with Nginx (no Node.js, no node_modules)
 # =============================================================================
-# nginx-unprivileged: same Nginx, but the worker runs as user "nginx" (uid 101)
-# and listens on 8080, so no root is needed at runtime.
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24 AS runtime
+# Official Nginx, exact version with the latest security fixes. The slim variant
+# leaves out curl, libxml2 and other packages this app never uses.
+FROM nginx:1.30.7-alpine3.24-slim AS runtime
+
+# Prepare Nginx to run without root: update OS packages, keep the pid file in /tmp,
+# and give user "nginx" the only two folders it writes to. It listens on 8080.
+RUN apk upgrade --no-cache \
+    && sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
+    && chown -R nginx:nginx /var/cache/nginx /etc/nginx/conf.d
 
 # Where Nginx forwards /api requests (Compose service name of the backend).
 ENV API_UPSTREAM=http://backend:8000
