@@ -32,6 +32,12 @@ const routes = [
     meta: { requiresAuth: true, title: 'Ubah Alat' },
   },
   {
+    path: '/reservations',
+    name: 'reservations.index',
+    component: () => import('@/views/ReservationView.vue'),
+    meta: { requiresAuth: true, title: 'Reservasi' },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFoundView.vue'),
