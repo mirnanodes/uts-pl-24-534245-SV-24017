@@ -39,6 +39,12 @@ export const gearService = {
     return data;
   },
 
+  async recordCleaning(id, payload) {
+    const { data } = await http.put(`${resource(id)}/cleaning`, payload);
+
+    return data;
+  },
+
   /**
    * @returns {Promise<{categories: object[], conditions: object[]}>}
    */

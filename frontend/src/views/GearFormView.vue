@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AlertMessage from '@/components/AlertMessage.vue';
+import CleaningForm from '@/components/CleaningForm.vue';
 import GearForm from '@/components/GearForm.vue';
 import { useFlash } from '@/composables/useFlash';
 import { useGearOptions } from '@/composables/useGearOptions';
@@ -101,6 +102,8 @@ onMounted(loadPage);
       @submit="handleSubmit"
       @cancel="router.push({ name: 'gears.index' })"
     />
+
+    <CleaningForm v-if="isEdit && !loading && !loadFailed" :gear="gear" />
   </section>
 </template>
 

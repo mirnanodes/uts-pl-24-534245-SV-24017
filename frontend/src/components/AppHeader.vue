@@ -38,6 +38,7 @@ async function handleLogout() {
       <nav class="nav" aria-label="Navigasi utama">
         <RouterLink :to="{ name: 'gears.index' }" class="nav__link">Daftar Alat</RouterLink>
         <RouterLink :to="{ name: 'gears.create' }" class="nav__link">Tambah Alat</RouterLink>
+        <RouterLink :to="{ name: 'reservations.index' }" class="nav__link">Reservasi</RouterLink>
       </nav>
 
       <div class="header__user">

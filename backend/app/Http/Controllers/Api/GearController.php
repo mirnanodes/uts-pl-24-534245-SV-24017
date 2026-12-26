@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Enums\GearCategory;
 use App\Enums\GearCondition;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CleaningRequest;
 use App\Http\Requests\GearRequest;
 use App\Http\Resources\GearResource;
 use App\Models\Gear;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -86,6 +88,12 @@ class GearController extends Controller
      */
     public function destroy(Request $request, Gear $gear): JsonResponse
     {
+        if ($gear->reservations()->exists()) {
+            return response()->json([
+                'message' => 'Alat tidak bisa dihapus karena masih punya data reservasi.',
+            ], Response::HTTP_CONFLICT);
+        }
+
         $gear->delete();
 
         Log::info('Data alat dihapus', [
@@ -97,6 +105,20 @@ class GearController extends Controller
         return response()->json([
             'message' => 'Alat berhasil dihapus.',
         ]);
+    }
+
+    /**
+     * PUT /api/gears/{gear}/cleaning: how dirty the gear is and when it will be clean.
+     */
+    public function cleaning(CleaningRequest $request, Gear $gear): GearResource
+    {
+        $gear->update([
+            'cleaning_level' => $request->validated('cleaning_level'),
+            'cleaning_done_at' => Carbon::parse($request->validated('cleaning_done_at'))->utc(),
+        ]);
+
+        return GearResource::make($gear)
+            ->additional(['message' => 'Catatan pembersihan disimpan.']);
     }
 
     /**

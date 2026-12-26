@@ -27,6 +27,10 @@ class GearResource extends JsonResource
             'condition' => $this->condition->value,
             'condition_label' => $this->condition->label(),
             'description' => $this->description,
+            'cleaning_level' => $this->cleaning_level?->value,
+            'cleaning_level_label' => $this->cleaning_level?->label(),
+            'cleaning_done_at' => $this->cleaning_done_at?->toIso8601String(),
+            'ready_at' => $this->readyAt()?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
