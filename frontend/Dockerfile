@@ -37,6 +37,8 @@ ENV API_UPSTREAM=http://backend:8000
 # template replaces the stock default.conf (no root step needed).
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
+COPY nginx/snippets /etc/nginx/snippets
+
 COPY --from=build /app/dist /usr/share/nginx/html
 
 USER nginx
