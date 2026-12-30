@@ -14,6 +14,7 @@ GitHub Actions, Prometheus, Grafana
 
 - Kelola katalog alat dengan pencarian, filter kategori, dan paginasi
 - Reservasi dengan cek sisa stok pada rentang waktu yang dipilih
+- Jadwal reservasi 14 hari ke depan per alat
 - Catatan pembersihan: alat siap disewa lagi 1 jam setelah perkiraan selesai
 - Pembatalan paling lambat 12 jam sebelum waktu ambil
 - Login berbasis token dengan Laravel Sanctum

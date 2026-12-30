@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
 import AlertMessage from '@/components/AlertMessage.vue';
+import ReservationTimeline from '@/components/ReservationTimeline.vue';
 import { useFlash } from '@/composables/useFlash';
 import { gearService } from '@/services/gearService';
 import { reservationService } from '@/services/reservationService';
@@ -85,7 +86,7 @@ onMounted(loadPage);
   <section>
     <div class="page-header">
       <div>
-        <h1 class="page-title">Reservasi Alat</h1>
+        <h1 class="page-title">Reservasi</h1>
         <p class="page-subtitle">
           Pesanan bisa dibatalkan paling lambat 12 jam sebelum waktu ambil. Tidak ada pengembalian dana.
         </p>
@@ -94,7 +95,10 @@ onMounted(loadPage);
 
     <AlertMessage v-if="errorMessage" type="error" :message="errorMessage" />
 
-    <form class="reservation-form card" novalidate @submit.prevent="handleSubmit">
+    <ReservationTimeline v-if="!loading" :gears="gears" :reservations="reservations" />
+
+    <h2 class="section-title">Reservasi baru</h2>
+    <form class="reservation-form" novalidate @submit.prevent="handleSubmit">
       <div class="field">
         <label class="field__label" for="gear_id">Alat</label>
         <select id="gear_id" v-model="form.gear_id" class="input">
@@ -126,11 +130,12 @@ onMounted(loadPage);
         <p v-if="errors.return_at" class="field__error">{{ errors.return_at }}</p>
       </div>
       <button type="submit" class="btn btn--primary reservation-form__submit" :disabled="submitting">
-        {{ submitting ? 'Menyimpan...' : 'Simpan Reservasi' }}
+        {{ submitting ? 'Menyimpan...' : 'Simpan reservasi' }}
       </button>
     </form>
 
-    <div class="card table-wrapper">
+    <h2 class="section-title">Semua reservasi</h2>
+    <div class="table-wrapper">
       <table class="table">
         <thead>
           <tr>
@@ -173,17 +178,22 @@ onMounted(loadPage);
 </template>
 
 <style scoped>
+.section-title {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.2rem;
+}
+
 .reservation-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
   align-items: start;
-  padding: 1.25rem;
-  margin: 1rem 0;
 }
 
 .reservation-form__submit {
-  margin-top: 1.6rem;
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 44px;
 }
 
 .table__state {
