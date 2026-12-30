@@ -49,7 +49,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <form class="form card" novalidate @submit.prevent="handleSubmit">
+  <form class="form" novalidate @submit.prevent="handleSubmit">
     <div class="form__grid">
       <div class="field field--full">
         <label class="field__label" for="name">Nama alat <span class="req">*</span></label>
@@ -125,7 +125,7 @@ function handleSubmit() {
         <div class="choices">
           <label v-for="option in conditions" :key="option.value" class="choice">
             <input v-model="form.condition" type="radio" name="condition" :value="option.value" />
-            <span :class="['badge', `badge--${option.value}`]">{{ option.label }}</span>
+            <span>{{ option.label }}</span>
           </label>
         </div>
         <p v-if="errors.condition" class="field__error">{{ errors.condition }}</p>
@@ -156,10 +156,6 @@ function handleSubmit() {
 </template>
 
 <style scoped>
-.form {
-  padding: 1.5rem;
-}
-
 .form__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -189,8 +185,26 @@ fieldset.field {
 .choice {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--color-field);
+  border-radius: var(--radius);
   cursor: pointer;
+}
+
+.choice:has(:checked) {
+  background: var(--color-accent);
+  border-color: var(--color-ink);
+}
+
+.choice:has(:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.choice input {
+  accent-color: var(--color-ink);
 }
 
 .form__actions {

@@ -41,8 +41,8 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <form class="cleaning card" novalidate @submit.prevent="handleSubmit">
-    <h2 class="cleaning__title">Catatan Pembersihan</h2>
+  <form class="cleaning" novalidate @submit.prevent="handleSubmit">
+    <h2 class="cleaning__title">Catatan pembersihan</h2>
     <p v-if="saved.cleaning_done_at" class="cleaning__info">
       Terakhir: kotor {{ saved.cleaning_level_label.toLowerCase() }}, selesai
       {{ formatDateTime(saved.cleaning_done_at) }}. Siap disewa mulai
@@ -70,20 +70,21 @@ async function handleSubmit() {
     </div>
 
     <button type="submit" class="btn btn--outline" :disabled="saving">
-      {{ saving ? 'Menyimpan...' : 'Simpan Catatan' }}
+      {{ saving ? 'Menyimpan...' : 'Simpan catatan' }}
     </button>
   </form>
 </template>
 
 <style scoped>
 .cleaning {
-  margin-top: 1rem;
-  padding: 1.25rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
 }
 
 .cleaning__title {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
 }
 
 .cleaning__info {

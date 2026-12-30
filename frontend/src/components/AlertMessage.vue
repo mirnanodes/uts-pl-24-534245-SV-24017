@@ -34,7 +34,6 @@ defineEmits(['close']);
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   border-radius: var(--radius);
-  border: 1px solid transparent;
   font-size: 0.95rem;
 }
 
@@ -58,25 +57,21 @@ defineEmits(['close']);
 
 .alert--success {
   background: var(--color-success-bg);
-  border-color: var(--color-success-border);
   color: var(--color-success);
 }
 
 .alert--error {
   background: var(--color-danger-bg);
-  border-color: var(--color-danger-border);
   color: var(--color-danger);
 }
 
 .alert--warning {
   background: var(--color-warning-bg);
-  border-color: var(--color-warning-border);
   color: var(--color-warning);
 }
 
 .alert--info {
   background: var(--color-info-bg);
-  border-color: var(--color-info-border);
   color: var(--color-info);
 }
 </style>
