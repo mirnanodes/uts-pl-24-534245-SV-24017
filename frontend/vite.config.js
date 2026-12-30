@@ -28,6 +28,8 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       sourcemap: false,
+      // CSP di Nginx menolak font data:, jadi font selalu dibuat sebagai file.
+      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
     },
   };
 });

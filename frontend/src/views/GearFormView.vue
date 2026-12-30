@@ -76,7 +76,7 @@ onMounted(loadPage);
     <div class="page-header">
       <div>
         <RouterLink :to="{ name: 'gears.index' }" class="back-link">&larr; Kembali ke daftar</RouterLink>
-        <h1 class="page-title">{{ isEdit ? 'Ubah Alat' : 'Tambah Alat' }}</h1>
+        <h1 class="page-title">{{ isEdit ? 'Ubah alat' : 'Tambah alat' }}</h1>
         <p class="page-subtitle">
           {{ isEdit ? 'Perbarui informasi alat pendakian.' : 'Daftarkan alat baru ke katalog sewa.' }}
         </p>
@@ -85,9 +85,9 @@ onMounted(loadPage);
 
     <AlertMessage v-if="errorMessage" type="error" :message="errorMessage" class="form-page__alert" />
 
-    <div v-if="loading" class="card form-page__loading">Memuat formulir...</div>
+    <div v-if="loading" class="form-page__loading">Memuat formulir...</div>
 
-    <div v-else-if="loadFailed" class="card form-page__loading">
+    <div v-else-if="loadFailed" class="form-page__loading">
       <button type="button" class="btn btn--outline" @click="loadPage">Coba lagi</button>
     </div>
 
@@ -98,7 +98,7 @@ onMounted(loadPage);
       :conditions="conditions"
       :errors="errors"
       :submitting="submitting"
-      :submit-label="isEdit ? 'Simpan Perubahan' : 'Tambah Alat'"
+      :submit-label="isEdit ? 'Simpan perubahan' : 'Tambah alat'"
       @submit="handleSubmit"
       @cancel="router.push({ name: 'gears.index' })"
     />

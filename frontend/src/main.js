@@ -4,6 +4,7 @@ import router from './router';
 import { onUnauthorized } from '@/api/http';
 import { useAuth } from '@/composables/useAuth';
 import { useFlash } from '@/composables/useFlash';
+import '@fontsource-variable/hanken-grotesk';
 import './assets/main.css';
 
 const app = createApp(App);

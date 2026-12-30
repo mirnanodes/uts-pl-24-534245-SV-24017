@@ -106,13 +106,13 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
   <section>
     <div class="page-header">
       <div>
-        <h1 class="page-title">Katalog Alat Pendakian</h1>
-        <p class="page-subtitle">Kelola alat yang tersedia untuk disewa.</p>
+        <h1 class="page-title">Alat</h1>
+        <p class="page-subtitle">{{ meta ? `${meta.total} alat di katalog` : 'Katalog alat sewa' }}</p>
       </div>
-      <RouterLink :to="{ name: 'gears.create' }" class="btn btn--primary">+ Tambah Alat</RouterLink>
+      <RouterLink :to="{ name: 'gears.create' }" class="btn btn--primary">Tambah alat</RouterLink>
     </div>
 
-    <div class="toolbar card">
+    <div class="toolbar">
       <input
         v-model.trim="filters.search"
         type="search"
@@ -130,14 +130,14 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
     <AlertMessage v-if="errorMessage" type="error" :message="errorMessage" />
 
-    <div class="card table-wrapper">
+    <div class="table-wrapper">
       <table class="table">
         <thead>
           <tr>
-            <th>Nama Alat</th>
+            <th>Nama alat</th>
             <th>Kategori</th>
             <th>Merek</th>
-            <th class="text-right">Harga / Hari</th>
+            <th class="text-right">Harga per hari</th>
             <th class="text-right">Stok</th>
             <th>Kondisi</th>
             <th class="text-right">Aksi</th>
@@ -153,8 +153,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
         <tbody v-else-if="!gears.length">
           <tr>
             <td colspan="7" class="table__state">
-              Belum ada alat yang cocok.
-              <RouterLink :to="{ name: 'gears.create' }">Tambah alat pertama</RouterLink>
+              Tidak ada alat yang cocok dengan pencarian ini.
             </td>
           </tr>
         </tbody>
@@ -167,8 +166,8 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
             </td>
             <td data-label="Kategori">{{ gear.category_label }}</td>
             <td data-label="Merek">{{ gear.brand || '-' }}</td>
-            <td data-label="Harga / Hari" class="text-right">{{ formatRupiah(gear.daily_price) }}</td>
-            <td data-label="Stok" class="text-right">{{ gear.stock }}</td>
+            <td data-label="Harga per hari" class="text-right">{{ formatRupiah(gear.daily_price) }}</td>
+            <td data-label="Stok" class="text-right"><strong>{{ gear.stock }}</strong></td>
             <td data-label="Kondisi">
               <span :class="['badge', `badge--${gear.condition}`]">{{ gear.condition_label }}</span>
             </td>
@@ -198,7 +197,6 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 .toolbar {
   display: flex;
   gap: 0.75rem;
-  padding: 0.75rem;
   margin-bottom: 1rem;
 }
 
@@ -215,7 +213,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
   color: var(--color-muted);
   font-weight: normal;
   margin-top: 0.15rem;
-  max-width: 32ch;
+  max-width: 44ch;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -242,6 +240,19 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
   .toolbar__select {
     width: 100%;
+  }
+
+  .table .table__actions {
+    display: flex;
+  }
+
+  .table__actions::before {
+    width: 7.5rem;
+  }
+
+  .table__desc {
+    max-width: 100%;
+    white-space: normal;
   }
 }
 </style>
